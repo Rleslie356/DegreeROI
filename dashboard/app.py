@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 # 1. PAGE CONFIG & HEADER
 st.set_page_config(page_title="DegreeROI", layout="wide")
 
-st.title("DegreeROI 🎓")
+st.title("🎓 DegreeROI 📈")
 st.markdown(
     "An interactive decision-support tool built to quantify the 10-year financial return of college degrees "
     "by weighing net tuition investment against long-term earnings. Filter by any combination of major, GPA, "
@@ -116,7 +116,7 @@ def reset_filters():
     st.session_state["filter_gpa"] = (min_gpa, max_gpa)
     st.session_state["filter_roi"] = (min_roi, max_roi)
 
-st.sidebar.header("Explore & Filter")
+st.sidebar.header("🔍 Explore & Filter")
 st.sidebar.caption("Leave any filter empty or at full range to see top recommendations for that category.")
 st.sidebar.button("Reset All Filters", on_click=reset_filters, use_container_width=True)
 st.sidebar.divider()
@@ -261,6 +261,7 @@ tab_rec, tab_tradeoff, tab_risk, tab_data, tab_h2h = st.tabs([
 
 # --- TAB 1: TOP RECOMMENDATIONS ---
 with tab_rec:
+    st.subheader("🏆 Top Recommendations")
     st.caption("Charts below automatically rank the top options for the categories you left open in the sidebar.")
     top_charts = unfiltered_dimensions[:2]
     chart_cols = st.columns(len(top_charts))
@@ -333,6 +334,7 @@ with tab_rec:
 
 # --- TAB 2: COST VS. EARNINGS TRADE-OFF ---
 with tab_tradeoff:
+    st.subheader("⚖️ Cost vs. Earnings Trade-off")
     st.caption(
         "Each point represents a major's average net cost versus its average 10-year earnings. "
         "Bubble size reflects the number of graduates—bubbles higher and further left deliver the strongest return."
@@ -373,7 +375,7 @@ with tab_tradeoff:
 
 # --- TAB 3: RISK & GRADUATION REALITY CHECK (SUGGESTION 3) ---
 with tab_risk:
-    st.subheader("Downside Risk, Student Debt & Graduation Timing")
+    st.subheader("🚩 Risk & Graduation Reality Check")
     st.caption(
         "A high average ROI can mask financial risk. These metrics show how reliably graduates in your "
         "current sidebar selection outperform a high school baseline and finish on time."
@@ -463,6 +465,8 @@ with tab_risk:
 
 # --- TAB 4: INTERNSHIP IMPACT & RAW DATA ---
 with tab_data:
+    st.subheader("💼 Internship Impact & Raw Data")
+    st.caption("Internship experience is a key differentiator in long-term financial outcomes. The chart below shows how ROI varies by internship completion status, and the table lists the top 100 matching graduate records for your current filter selection.")
     col_box, col_tbl = st.columns([1, 2])
     with col_box:
         fig_box = px.box(
@@ -499,7 +503,7 @@ with tab_data:
 
 # --- TAB 5: HEAD-TO-HEAD PATH COMPARATOR ---
 with tab_h2h:
-    st.subheader("Side-by-Side Degree Path Comparator")
+    st.subheader("⚔️ Head-to-Head Comparison")
     st.caption(
         "Build up to three specific degree scenarios below to compare their financial returns, debt load, "
         "and graduation outcomes side by side (uses the full 30,000-graduate dataset)."
