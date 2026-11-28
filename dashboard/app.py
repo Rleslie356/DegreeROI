@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 # 1. PAGE CONFIG & HEADER
 st.set_page_config(page_title="DegreeROI", layout="wide")
 
-st.title("DegreeROI🎓")
+st.title("DegreeROI 🎓")
 st.markdown(
     "An interactive decision-support tool built to quantify the 10-year financial return of college degrees "
     "by weighing net tuition investment against long-term earnings. Filter by any combination of major, GPA, "
@@ -50,8 +50,12 @@ def load_data():
         m.net_cost_usd AS investment,
         m.debt_usd,
         m.earnings_10yr_usd,
+        m.hs_baseline_10yr_usd,
+        m.added_earnings_10yr_usd,
         r.net_roi_usd AS roi_10yr,
-        r.roi_pct
+        r.roi_pct,
+        r.positive_roi,
+        r.high_roi
     FROM graduate g
     JOIN academics a ON g.grad_id = a.grad_id
     JOIN money m ON g.grad_id = m.grad_id
@@ -71,8 +75,12 @@ def load_data():
         net_cost_usd AS investment,
         debt_usd,
         earnings_10yr_usd,
+        hs_baseline_10yr_usd,
+        added_earnings_10yr_usd,
         net_roi_usd AS roi_10yr,
-        roi_pct
+        roi_pct,
+        positive_roi,
+        high_roi
     FROM graduate_staging;
     """
     try:
@@ -82,12 +90,11 @@ def load_data():
     except Exception:
         df = pd.read_sql(staging_query, engine)
 
-    # Humanize categorical labels and binary flags
     for col in ["major", "major_category", "location", "college_tier"]:
         df[col] = clean_label(df[col])
 
     df["internship_status"] = df["had_internship"].map({1: "Yes", 0: "No"}).fillna("Unknown")
-    df["on_time_status"] = df["completed_on_time"].map({1: "Yes", 0: "No"}).fillna("Unknown")
+    df["on_time_status"] = df["completed_on_time"].map({1: "On-Time (4 Yr)", 0: "Delayed (>4 Yr)"}).fillna("Unknown")
     return df
 
 try:
@@ -243,13 +250,16 @@ st.info(
     f"({diff_pct:+.1f}% compared to the overall dataset average)."
 )
 
-# 7. ORGANIZED TABS TO DECLUTTER THE INTERFACE
-tab_rec, tab_tradeoff, tab_data = st.tabs([
+# 7. ORGANIZED TABS
+tab_rec, tab_tradeoff, tab_risk, tab_data, tab_h2h = st.tabs([
     "Top Recommendations",
     "Cost vs. Earnings Trade-off",
-    "Internship Impact & Raw Data"
+    "Risk & Reality Check",
+    "Internship Impact & Raw Data",
+    "Head-to-Head Compare"
 ])
 
+# --- TAB 1: TOP RECOMMENDATIONS ---
 with tab_rec:
     st.caption("Charts below automatically rank the top options for the categories you left open in the sidebar.")
     top_charts = unfiltered_dimensions[:2]
@@ -321,6 +331,7 @@ with tab_rec:
         fig_3.update_layout(yaxis={"categoryorder": "total ascending"}, height=380)
         st.plotly_chart(fig_3, use_container_width=True)
 
+# --- TAB 2: COST VS. EARNINGS TRADE-OFF ---
 with tab_tradeoff:
     st.caption(
         "Each point represents a major's average net cost versus its average 10-year earnings. "
@@ -359,6 +370,98 @@ with tab_tradeoff:
     fig_bubble.update_layout(height=500)
     st.plotly_chart(fig_bubble, use_container_width=True)
 
+
+# --- TAB 3: RISK & GRADUATION REALITY CHECK (SUGGESTION 3) ---
+with tab_risk:
+    st.subheader("Downside Risk, Student Debt & Graduation Timing")
+    st.caption(
+        "A high average ROI can mask financial risk. These metrics show how reliably graduates in your "
+        "current sidebar selection outperform a high school baseline and finish on time."
+    )
+
+    pos_roi_rate = filtered_df["positive_roi"].mean() * 100
+    high_roi_rate = filtered_df["high_roi"].mean() * 100
+    avg_debt = filtered_df["debt_usd"].mean()
+    on_time_rate = filtered_df["completed_on_time"].mean() * 100
+
+    r1, r2, r3, r4 = st.columns(4)
+    r1.metric(
+        "Positive ROI Rate",
+        f"{pos_roi_rate:.1f}%",
+        help="Percentage of graduates whose 10-year earnings exceeded both tuition cost and the high school baseline."
+    )
+    r2.metric(
+        "High ROI Achievers",
+        f"{high_roi_rate:.1f}%",
+        help="Percentage of graduates reaching top-tier 10-year financial return benchmarks."
+    )
+    r3.metric(
+        "Avg Student Debt",
+        f"${avg_debt:,.0f}",
+        delta=f"${avg_debt - df['debt_usd'].mean():,.0f} vs. all",
+        delta_color="inverse"
+    )
+    r4.metric(
+        "4-Year On-Time Grad Rate",
+        f"{on_time_rate:.1f}%",
+        delta=f"{on_time_rate - (df['completed_on_time'].mean() * 100):+.1f}% vs. all"
+    )
+
+    st.divider()
+
+    risk_col1, risk_col2 = st.columns(2)
+
+    with risk_col1:
+        ontime_summary = (
+            filtered_df.groupby("on_time_status", as_index=False)
+            .agg(
+                avg_roi=("roi_10yr", "mean"),
+                avg_debt=("debt_usd", "mean"),
+                graduates=("grad_id", "count")
+            )
+        )
+        fig_ontime = px.bar(
+            ontime_summary,
+            x="on_time_status",
+            y="avg_roi",
+            color="on_time_status",
+            text_auto="$.3s",
+            hover_data={"avg_debt": ":$,.0f", "graduates": ":,"},
+            title="Cost of Delay: 10-Year Net ROI by Graduation Timing",
+            labels={"on_time_status": "Graduation Timeline", "avg_roi": "Avg 10-Year Net ROI ($)"}
+        )
+        fig_ontime.update_layout(height=410, showlegend=False)
+        st.plotly_chart(fig_ontime, use_container_width=True)
+
+    with risk_col2:
+        tier_risk = (
+            filtered_df.groupby("college_tier", as_index=False)
+            .agg(
+                avg_debt=("debt_usd", "mean"),
+                avg_roi=("roi_10yr", "mean"),
+                pos_rate=("positive_roi", lambda s: s.mean() * 100),
+                graduates=("grad_id", "count")
+            )
+            .sort_values("avg_roi", ascending=False)
+        )
+        fig_debt = px.bar(
+            tier_risk,
+            x="college_tier",
+            y=["avg_roi", "avg_debt"],
+            barmode="group",
+            text_auto="$.3s",
+            title="Avg 10-Year Net ROI vs. Student Debt by College Tier",
+            labels={
+                "college_tier": "College Tier",
+                "value": "Amount ($)",
+                "variable": "Metric"
+            }
+        )
+        fig_debt.for_each_trace(lambda t: t.update(name="Avg 10-Yr Net ROI" if t.name == "avg_roi" else "Avg Student Debt"))
+        fig_debt.update_layout(height=410)
+        st.plotly_chart(fig_debt, use_container_width=True)
+
+# --- TAB 4: INTERNSHIP IMPACT & RAW DATA ---
 with tab_data:
     col_box, col_tbl = st.columns([1, 2])
     with col_box:
@@ -377,7 +480,7 @@ with tab_data:
         st.markdown("**Top 100 Matching Graduate Records (Sorted by 10-Year Net ROI)**")
         display_cols = [
             "major", "major_category", "college_tier", "location",
-            "gpa", "internship_status", "investment", "earnings_10yr_usd", "roi_10yr", "roi_pct"
+            "gpa", "internship_status", "on_time_status", "investment", "debt_usd", "roi_10yr", "roi_pct"
         ]
         renamed_df = filtered_df[display_cols].sort_values("roi_10yr", ascending=False).head(100).rename(columns={
             "major": "Major",
@@ -386,9 +489,110 @@ with tab_data:
             "location": "Region",
             "gpa": "GPA",
             "internship_status": "Internship",
+            "on_time_status": "Graduation",
             "investment": "Net Cost ($)",
-            "earnings_10yr_usd": "10-Yr Earnings ($)",
+            "debt_usd": "Debt ($)",
             "roi_10yr": "10-Yr Net ROI ($)",
             "roi_pct": "ROI %"
         })
         st.dataframe(renamed_df, use_container_width=True, height=415)
+
+# --- TAB 5: HEAD-TO-HEAD PATH COMPARATOR (SUGGESTION 1) ---
+with tab_h2h:
+    st.subheader("Side-by-Side Degree Path Comparator")
+    st.caption(
+        "Build up to three specific degree scenarios below to compare their financial returns, debt load, "
+        "and graduation outcomes side by side (uses the full 30,000-graduate dataset)."
+    )
+
+    all_majors = sorted(df["major"].unique())
+    all_tiers = ["Any Tier"] + sorted(df["college_tier"].unique())
+    all_regions = ["Any Region"] + sorted(df["location"].unique())
+
+    default_majors = [
+        "Industrial Engineering" if "Industrial Engineering" in all_majors else all_majors[0],
+        "Computer Science" if "Computer Science" in all_majors else all_majors[min(1, len(all_majors) - 1)],
+        "Finance" if "Finance" in all_majors else all_majors[min(2, len(all_majors) - 1)]
+    ]
+
+    path_cols = st.columns(3)
+    path_configs = []
+
+    for i, col in enumerate(path_cols):
+        label = f"Option {chr(65 + i)}"
+        with col:
+            st.markdown(f"**{label}**")
+            p_major = st.selectbox(f"Major ({label})", all_majors, index=all_majors.index(default_majors[i]), key=f"h2h_m_{i}")
+            p_tier = st.selectbox(f"College Tier ({label})", all_tiers, key=f"h2h_t_{i}")
+            p_region = st.selectbox(f"Region ({label})", all_regions, key=f"h2h_r_{i}")
+            path_configs.append((label, p_major, p_tier, p_region))
+
+    comparison_rows = []
+    for label, p_major, p_tier, p_region in path_configs:
+        sub = df[df["major"] == p_major]
+        if p_tier != "Any Tier":
+            sub = sub[sub["college_tier"] == p_tier]
+        if p_region != "Any Region":
+            sub = sub[sub["location"] == p_region]
+
+        title_tag = f"{label}: {p_major}"
+        if sub.empty:
+            comparison_rows.append({
+                "Scenario": title_tag,
+                "Tier / Region": f"{p_tier} | {p_region}",
+                "Sample Size": 0,
+                "Avg Net Cost ($)": 0,
+                "Avg Debt ($)": 0,
+                "10-Yr Earnings ($)": 0,
+                "10-Yr Net ROI ($)": 0,
+                "On-Time Grad %": 0.0
+            })
+        else:
+            comparison_rows.append({
+                "Scenario": title_tag,
+                "Tier / Region": f"{p_tier} | {p_region}",
+                "Sample Size": len(sub),
+                "Avg Net Cost ($)": round(sub["investment"].mean(), 0),
+                "Avg Debt ($)": round(sub["debt_usd"].mean(), 0),
+                "10-Yr Earnings ($)": round(sub["earnings_10yr_usd"].mean(), 0),
+                "10-Yr Net ROI ($)": round(sub["roi_10yr"].mean(), 0),
+                "On-Time Grad %": round(sub["completed_on_time"].mean() * 100, 1)
+            })
+
+    comp_df = pd.DataFrame(comparison_rows)
+
+    st.divider()
+    st.dataframe(
+        comp_df.style.format({
+            "Sample Size": "{:,}",
+            "Avg Net Cost ($)": "${:,.0f}",
+            "Avg Debt ($)": "${:,.0f}",
+            "10-Yr Earnings ($)": "${:,.0f}",
+            "10-Yr Net ROI ($)": "${:,.0f}",
+            "On-Time Grad %": "{:.1f}%"
+        }),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    valid_comp = comp_df[comp_df["Sample Size"] > 0]
+    if not valid_comp.empty:
+        melted_comp = valid_comp.melt(
+            id_vars=["Scenario"],
+            value_vars=["Avg Net Cost ($)", "Avg Debt ($)", "10-Yr Earnings ($)", "10-Yr Net ROI ($)"],
+            var_name="Financial Metric",
+            value_name="Amount ($)"
+        )
+        fig_h2h = px.bar(
+            melted_comp,
+            x="Financial Metric",
+            y="Amount ($)",
+            color="Scenario",
+            barmode="group",
+            text_auto="$.3s",
+            title="Head-to-Head Financial Comparison"
+        )
+        fig_h2h.update_layout(height=420)
+        st.plotly_chart(fig_h2h, use_container_width=True)
+    else:
+        st.warning("No matching graduates found for those exact Tier/Region combinations. Try setting one dropdown to 'Any'.")
