@@ -497,7 +497,7 @@ with tab_data:
         })
         st.dataframe(renamed_df, use_container_width=True, height=415)
 
-# --- TAB 5: HEAD-TO-HEAD PATH COMPARATOR (SUGGESTION 1) ---
+# --- TAB 5: HEAD-TO-HEAD PATH COMPARATOR ---
 with tab_h2h:
     st.subheader("Side-by-Side Degree Path Comparator")
     st.caption(
@@ -505,15 +505,11 @@ with tab_h2h:
         "and graduation outcomes side by side (uses the full 30,000-graduate dataset)."
     )
 
-    all_majors = sorted(df["major"].unique())
+    all_categories = ["All Categories"] + sorted(df["major_category"].unique())
     all_tiers = ["Any Tier"] + sorted(df["college_tier"].unique())
     all_regions = ["Any Region"] + sorted(df["location"].unique())
 
-    default_majors = [
-        "Industrial Engineering" if "Industrial Engineering" in all_majors else all_majors[0],
-        "Computer Science" if "Computer Science" in all_majors else all_majors[min(1, len(all_majors) - 1)],
-        "Finance" if "Finance" in all_majors else all_majors[min(2, len(all_majors) - 1)]
-    ]
+    default_majors = ["Industrial Engineering", "Computer Science", "Finance"]
 
     path_cols = st.columns(3)
     path_configs = []
@@ -522,7 +518,32 @@ with tab_h2h:
         label = f"Option {chr(65 + i)}"
         with col:
             st.markdown(f"**{label}**")
-            p_major = st.selectbox(f"Major ({label})", all_majors, index=all_majors.index(default_majors[i]), key=f"h2h_m_{i}")
+            p_cat = st.selectbox(
+                f"Major Category ({label})",
+                all_categories,
+                key=f"h2h_c_{i}"
+            )
+
+            # Filter available majors based on the chosen category
+            cat_majors = sorted(
+                df[df["major_category"] == p_cat]["major"].unique()
+                if p_cat != "All Categories"
+                else df["major"].unique()
+            )
+
+            # Preserve the nice default majors when "All Categories" is selected
+            default_idx = (
+                cat_majors.index(default_majors[i])
+                if default_majors[i] in cat_majors
+                else 0
+            )
+
+            p_major = st.selectbox(
+                f"Major ({label})",
+                cat_majors,
+                index=default_idx,
+                key=f"h2h_m_{i}"
+            )
             p_tier = st.selectbox(f"College Tier ({label})", all_tiers, key=f"h2h_t_{i}")
             p_region = st.selectbox(f"Region ({label})", all_regions, key=f"h2h_r_{i}")
             path_configs.append((label, p_major, p_tier, p_region))
