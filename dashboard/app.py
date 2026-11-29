@@ -112,7 +112,7 @@ def reset_filters():
     st.session_state["filter_majors"] = []
     st.session_state["filter_locations"] = []
     st.session_state["filter_tiers"] = []
-    st.session_state["filter_internship"] = "All"
+    st.session_state["filter_internship"] = "Any"
     st.session_state["filter_gpa"] = (min_gpa, max_gpa)
     st.session_state["filter_roi"] = (min_roi, max_roi)
 
@@ -152,7 +152,7 @@ selected_tiers = st.sidebar.multiselect(
 
 selected_internship = st.sidebar.selectbox(
     "Completed Internship?",
-    options=["All", "Yes", "No"],
+    options=["Any", "Yes", "No"],
     key="filter_internship"
 )
 
@@ -185,7 +185,7 @@ if selected_locations:
     filtered_df = filtered_df[filtered_df["location"].isin(selected_locations)]
 if selected_tiers:
     filtered_df = filtered_df[filtered_df["college_tier"].isin(selected_tiers)]
-if selected_internship != "All":
+if selected_internship != "Any":
     filtered_df = filtered_df[filtered_df["internship_status"] == selected_internship]
 
 filtered_df = filtered_df[
