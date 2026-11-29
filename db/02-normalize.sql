@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS academics (
     had_internship INTEGER,
     completed_on_time INTEGER,
     institution_tier TEXT,
-    institution_selectivity_pctile INTEGER
+    institution_selectivity_pctile INTEGER CHECK (institution_selectivity_pctile BETWEEN 0 AND 100)
 );
 
 -- 3. Money Table (Costs, Debt, and Baseline Benchmarks)
@@ -42,7 +42,7 @@ FROM graduate_staging
 ON CONFLICT (grad_id) DO NOTHING;
 
 INSERT INTO academics (grad_id, gpa, had_internship, completed_on_time, institution_tier, institution_selectivity_pctile)
-SELECT grad_id, gpa, had_internship, completed_on_time, institution_tier, institution_selectivity_pctile
+SELECT grad_id, gpa, had_internship, completed_on_time, institution_tier, LEAST(institution_selectivity_pctile, 100)
 FROM graduate_staging
 ON CONFLICT (grad_id) DO NOTHING;
 
