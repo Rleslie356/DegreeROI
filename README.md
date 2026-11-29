@@ -34,8 +34,6 @@ DegreeROI is built as an end-to-end containerized data pipeline and web applicat
 
 - **ETL Pipeline:** Python-based data cleaning and validation leveraging Kaggle College ROI records compiled from FREOPP, NCES IPEDS, and the U.S. Bureau of Economic Analysis (BEA).
 
-- **Compute / API Layer:** FastAPI handling analytical queries, multi-variable filtering, and ROI algorithms.
-
 - **Frontend / Dashboard:** Streamlit providing an interactive user interface with intuitive controls, dynamic plots, and data tables.
 
 ### **Team ARK**
