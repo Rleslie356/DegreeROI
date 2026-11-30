@@ -1,5 +1,5 @@
-streamlit
-pandas
-psycopg2-binary
-sqlalchemy
-plotly
+streamlit==1.67.0
+pandas==3.1.1
+psycopg2-binary==2.9.13
+sqlalchemy==2.1.9
+plotly==7.2.0

@@ -118,7 +118,7 @@ def reset_filters():
 
 st.sidebar.header("🔍 Explore & Filter")
 st.sidebar.caption("Leave any filter empty or at full range to see top recommendations for that category.")
-st.sidebar.button("Reset All Filters", on_click=reset_filters, use_container_width=True)
+st.sidebar.button("Reset All Filters", on_click=reset_filters, width="stretch")
 st.sidebar.divider()
 
 selected_categories = st.sidebar.multiselect(
@@ -302,7 +302,7 @@ with tab_rec:
             }
         )
         fig.update_layout(yaxis={"categoryorder": "total ascending"}, height=440)
-        chart_cols[idx].plotly_chart(fig, use_container_width=True)
+        chart_cols[idx].plotly_chart(fig, width="stretch")
 
     if len(unfiltered_dimensions) >= 3:
         col_name, clean_name, chart_title = unfiltered_dimensions[2]
@@ -330,7 +330,7 @@ with tab_rec:
             labels={"avg_roi": "Avg 10-Year Net ROI ($)", "avg_roi_pct": "Avg ROI %", col_name: clean_name}
         )
         fig_3.update_layout(yaxis={"categoryorder": "total ascending"}, height=380)
-        st.plotly_chart(fig_3, use_container_width=True)
+        st.plotly_chart(fig_3, width="stretch")
 
 # --- TAB 2: COST VS. EARNINGS TRADE-OFF ---
 with tab_tradeoff:
@@ -370,7 +370,7 @@ with tab_tradeoff:
         }
     )
     fig_bubble.update_layout(height=500)
-    st.plotly_chart(fig_bubble, use_container_width=True)
+    st.plotly_chart(fig_bubble, width="stretch")
 
 
 # --- TAB 3: RISK & GRADUATION REALITY CHECK (SUGGESTION 3) ---
@@ -433,7 +433,7 @@ with tab_risk:
             labels={"on_time_status": "Graduation Timeline", "avg_roi": "Avg 10-Year Net ROI ($)"}
         )
         fig_ontime.update_layout(height=410, showlegend=False)
-        st.plotly_chart(fig_ontime, use_container_width=True)
+        st.plotly_chart(fig_ontime, width="stretch")
 
     with risk_col2:
         tier_risk = (
@@ -461,7 +461,7 @@ with tab_risk:
         )
         fig_debt.for_each_trace(lambda t: t.update(name="Avg 10-Yr Net ROI" if t.name == "avg_roi" else "Avg Student Debt"))
         fig_debt.update_layout(height=410)
-        st.plotly_chart(fig_debt, use_container_width=True)
+        st.plotly_chart(fig_debt, width="stretch")
 
 # --- TAB 4: INTERNSHIP IMPACT & RAW DATA ---
 with tab_data:
@@ -478,7 +478,7 @@ with tab_data:
             labels={"internship_status": "Completed Internship", "roi_10yr": "10-Year Net ROI ($)"}
         )
         fig_box.update_layout(height=450, showlegend=False)
-        st.plotly_chart(fig_box, use_container_width=True)
+        st.plotly_chart(fig_box, width="stretch")
 
     with col_tbl:
         st.markdown("**Top 100 Matching Graduate Records (Sorted by 10-Year Net ROI)**")
@@ -499,7 +499,7 @@ with tab_data:
             "roi_10yr": "10-Yr Net ROI ($)",
             "roi_pct": "ROI %"
         })
-        st.dataframe(renamed_df, use_container_width=True, height=415)
+        st.dataframe(renamed_df, width="stretch", height=415)
 
 # --- TAB 5: HEAD-TO-HEAD PATH COMPARATOR ---
 with tab_h2h:
@@ -596,7 +596,7 @@ with tab_h2h:
             "10-Yr Net ROI ($)": "${:,.0f}",
             "On-Time Grad %": "{:.1f}%"
         }),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -618,6 +618,6 @@ with tab_h2h:
             title="Head-to-Head Financial Comparison"
         )
         fig_h2h.update_layout(height=420)
-        st.plotly_chart(fig_h2h, use_container_width=True)
+        st.plotly_chart(fig_h2h, width="stretch")
     else:
         st.warning("No matching graduates found for those exact Tier/Region combinations. Try setting one dropdown to 'Any'.")
