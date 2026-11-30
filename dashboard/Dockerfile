@@ -14,5 +14,9 @@ COPY . .
 # 5. Open port 8501 so your browser can connect to Streamlit
 EXPOSE 8501
 
-# 6. The command that automatically starts your dashboard when the container boots
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+
+ENV STREAMLIT_SERVER_HEADLESS=true
+ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+# 7. The command that automatically starts your dashboard when the container boots
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
