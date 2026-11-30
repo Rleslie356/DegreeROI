@@ -41,7 +41,7 @@ def load_data():
     SELECT 
         g.grad_id,
         g.major,
-        g.major_category,
+        mj.major_category,
         g.region AS location,
         a.gpa,
         a.institution_tier AS college_tier,
@@ -57,6 +57,7 @@ def load_data():
         r.positive_roi,
         r.high_roi
     FROM graduate g
+    JOIN major mj ON g.major = mj.major
     JOIN academics a ON g.grad_id = a.grad_id
     JOIN money m ON g.grad_id = m.grad_id
     JOIN roi_targets r ON g.grad_id = r.grad_id;
