@@ -25,12 +25,10 @@ services:
       retries: 10
 
   dashboard:
-    build: ./dashboard
+    image: ghcr.io/rleslie356/degreeroi-dashboard:latest
     container_name: degreeroi-dashboard
     ports:
       - "8501:8501"
-    volumes:
-      - ./dashboard:/app
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
