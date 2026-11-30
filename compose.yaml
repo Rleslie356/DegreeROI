@@ -24,6 +24,9 @@ services:
       timeout: 5s
       retries: 10
 
+    networks:
+      [degreeroi-net]
+
   dashboard:
     image: ghcr.io/rleslie356/degreeroi-dashboard:latest
     container_name: degreeroi-dashboard
@@ -39,5 +42,11 @@ services:
       postgres:
         condition: service_healthy
 
+    networks:
+      [degreeroi-net]
+
 volumes:
   postgres_data:
+
+networks:
+  degreeroi-net:
