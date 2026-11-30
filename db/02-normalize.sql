@@ -1,8 +1,11 @@
+CREATE TABLE IF NOT EXISTS major (
+    major TEXT PRIMARY KEY,
+    major_category TEXT NOT NULL
+);
 -- 1. Graduate Table (Dimensions / Demographics)
 CREATE TABLE IF NOT EXISTS graduate (
     grad_id TEXT PRIMARY KEY,
-    major TEXT NOT NULL,
-    major_category TEXT NOT NULL,
+    major TEXT NOT NULL REFERENCES major(major),
     region TEXT
 );
 
@@ -36,8 +39,12 @@ CREATE TABLE IF NOT EXISTS roi_targets (
 );
 
 -- Populate Tables from graduate_staging
-INSERT INTO graduate (grad_id, major, major_category, region)
-SELECT DISTINCT grad_id, major, major_category, region
+INSERT INTO major (major, major_category)
+SELECT DISTINCT major, major_category FROM graduate_staging
+ON CONFLICT (major) DO NOTHING;
+
+INSERT INTO graduate (grad_id, major, region)
+SELECT DISTINCT grad_id, major, region
 FROM graduate_staging
 ON CONFLICT (grad_id) DO NOTHING;
 
