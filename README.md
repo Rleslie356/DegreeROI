@@ -14,6 +14,42 @@ Higher education is one of the largest financial investments individuals make, y
 
 DegreeROI eliminates this gap by aggregating college cost and earnings datasets into a unified analytical tool. It empowers students, academic advisors, and university leadership to evaluate educational pathways using transparent financial metrics rather than guesswork.
 
+### Quick Start (Clone to Running)
+
+### Prerequisites
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with Docker Compose v2)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Rleslie356/DegreeROI.git
+cd DegreeROI
+```
+
+### 2. Start the Application Stack
+Launch the PostgreSQL 16 database and the Streamlit dashboard containers:
+```bash
+docker compose up -d
+```
+> **Note:** On the first startup, PostgreSQL automatically creates the staging table (`01-init.sql`), loads the 30,000 graduate records from `college_major_roi.csv`, and normalizes the schema into 3NF (`02-normalize.sql`). Allow ~10–15 seconds for database initialization to finish before querying.
+
+### 3. Access the Dashboard
+Open your browser and navigate to:
+```text
+http://localhost:8501
+```
+
+### 4. Stop & Clean Up
+To stop the containers while preserving your database volume:
+```bash
+docker compose down
+```
+
+To stop the containers and reset the database volume completely:
+```bash
+docker compose down -v
+```
+
 ### **Key Features**
 
 - **Side-by-Side ROI Comparisons:** Benchmark expected 10-year earnings, net costs, and cumulative ROI across majors, degree categories, and institution tiers.
