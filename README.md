@@ -26,6 +26,17 @@ git clone https://github.com/Rleslie356/DegreeROI.git
 cd DegreeROI
 ```
 
+### 2. Create and Configure the `.env` File
+
+Before starting the application or opening `localhost:8501`, you must set up your local environment variables:
+
+1. Create a new file named `.env` in the root directory of the project.
+2. Open `.env.example`, copy all of its contents, and paste them into your newly created `.env` file.
+3. Adjust any credentials if needed (the defaults work out of the box for local runs) and **save** the `.env` file.
+
+*(Alternatively, you can do this via terminal with `cp .env.example .env`)*
+
+
 ### 2. Start the Application Stack
 Launch the PostgreSQL 16 database and the Streamlit dashboard containers:
 ```bash
