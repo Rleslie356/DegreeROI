@@ -14,7 +14,7 @@ Higher education is one of the largest financial investments individuals make, y
 
 DegreeROI eliminates this gap by aggregating college cost and earnings datasets into a unified analytical tool. It empowers students, academic advisors, and university leadership to evaluate educational pathways using transparent financial metrics rather than guesswork.
 
-### Quick Start (Clone to Running)
+### Quick Start for Running Container on Local Machine (Clone to Running on)
 
 ### Prerequisites
 - [Git](https://git-scm.com/)
